@@ -34,6 +34,27 @@ const click = (el, action, arg = "") => {
 };
 const settle = () => new Promise((r) => setTimeout(r, 0));
 
+test("the registry is looked through again only when it changes", () => {
+  const el = card(mc.BabyCard);
+  const { entities } = el._hass;
+  let read = 0;
+  const watched = () => new Proxy(entities, { ownKeys: (t) => {
+        read++;
+        return Reflect.ownKeys(t);
+      } });
+  el._hass = { ...el._hass, entities: watched() };
+  const first = el._signature();
+  el._hass = { ...el._hass, states: { ...el._hass.states, "light.x": { state: "on" } } };
+  assert.deepEqual(el._signature(), first);
+  assert.equal(read, 1);
+  const [id] = el._known.ids;
+  el._hass = { ...el._hass, states: { ...el._hass.states, [id]: { state: "new" } } };
+  assert.notDeepEqual(el._signature(), first);
+  el._hass = { ...el._hass, entities: watched() };
+  el._signature();
+  assert.equal(read, 2);
+});
+
 test("the children, the youngest first, whatever the names of their entities", () => {
   const hass = mockHass({ second: true });
   assert.deepEqual(plain(mc.childrenOf(hass).map((c) => c.name)), ["Baby", "Brother"]);
