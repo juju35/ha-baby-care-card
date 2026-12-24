@@ -207,6 +207,12 @@ test("an entry Baby Buddy never confirms is told, and a refusal of Home Assistan
   const out = text(render(el));
   assert.match(out, /Home Assistant refused: Unauthorized/);
   assert.doesNotMatch(out, /Saving/);
+  // The form refused comes back as it was filled in.
+  click(el, "form", "change");
+  click(el, "set", "diaper:both");
+  click(el, "save");
+  await settle();
+  assert.equal(el._form.diaper, "both");
 });
 
 test("a nap: started with a timer, ended with a sleep made from it", () => {

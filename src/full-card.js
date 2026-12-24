@@ -313,8 +313,9 @@ export class BabyCard extends IllustratedCard {
     const f = this._form;
     const c = this._kid;
     const end = this._now() - minutes(f.ago);
+    this._form = null;
     if (f.kind === "change") {
-      this._add("change", "add_diaper_change", { child: c.child, type: DIAPERS[f.diaper], ...(f.ago ? { time: this._local(end) } : {}) });
+      this._add("change", "add_diaper_change", { child: c.child, type: DIAPERS[f.diaper], ...(f.ago ? { time: this._local(end) } : {}) }, f);
     } else {
       const solid = f.method === "parent fed";
       const breast = !solid && f.method !== "bottle";
@@ -326,13 +327,12 @@ export class BabyCard extends IllustratedCard {
         method: METHODS[f.method],
         ...(f.ago || spent ? { start: this._local(end - spent), end: this._local(end) } : {}),
         ...(f.method === "bottle" && f.amount ? { amount: f.amount } : {}),
-      });
+      }, f);
     }
-    this._form = null;
   }
 
   // Baby Buddy's integration tells an error in its log only: the card waits for the new entry to come back in the sensor.
-  async _add(kind, action, data) {
+  async _add(kind, action, data, form = null) {
     const c = this._kid;
     const before = kind === "nap" ? null : (this._hass.states[c[kind]]?.attributes?.id ?? null);
     const added = { kind, child: c.id, entity: kind === "nap" ? c.timer : c[kind], before, at: this._now(), state: "saving" };
@@ -340,6 +340,8 @@ export class BabyCard extends IllustratedCard {
     this._redraw();
     const ok = await this._call("babybuddy", action, data);
     if (!ok && this._added === added) this._added = null;
+    // Refused by Home Assistant: the form comes back as it was filled in.
+    if (!ok && form && !this._form && this._kid?.id === c.id) this._form = form;
     setTimeout(() => this._added === added && this._hass && this._update(), CONFIRM_MS + 100);
     setTimeout(() => this._added === added && this._hass && this._update(), UNDO_MS + 100);
     this._redraw();
