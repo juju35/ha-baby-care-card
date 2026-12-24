@@ -2,82 +2,58 @@
 // The header's scene: a nursery, the baby on its rug or asleep in its basket between a giraffe and the changing
 // table, under a mobile; the window shows the day or the moon
 // ---------------------------------------------------------------------------
+import { BASKET, BLANKET, CLOUD, GRADIENTS, GROUND_TILE, MOBILE, OBJECTS, WALL_TILE } from "./scene-art.js";
 
-// Drawn by day in a 520 × 90 box, whose right half holds the scene and whose 10 px ground is at its bottom; by night the
-// same colours are dimmed, the wall more than the objects in front of it, and the lights stay lit. Every animation lasts
-// a divisor of 6 s, so that a 6 s recording loops. No SVG ids: several cards share a page safely.
+// Drawn by day in a 520 × 90 box, whose right half holds the scene and whose 10 px ground is at its bottom. What never
+// moves (scene-art.js) ships as images set in the style sheet: the wall and the ground repeat over any width, the
+// objects are anchored to the right edge. What moves or tells the state is drawn over them in a light inline SVG, without
+// ids: several cards share a page safely. Every animation lasts a divisor of 6 s, so that a 6 s recording loops.
 export const SCENE_W = 520;
-export const WALL = "#e3eef6";
 
-// A colour towards the night: darkened by `f`, then mixed with a deep blue.
-export const dimColour = (hex, f, mix) => {
-  const to = [14, 22, 44];
-  const rgb = [1, 3, 5].map((i, k) => Math.round(Number.parseInt(hex.slice(i, i + 2), 16) * f * (1 - mix) + to[k] * mix));
-  return `#${rgb.map((v) => v.toString(16).padStart(2, "0")).join("")}`;
+// A colour by night: the wall (`back`) and the skies go deep blue, the objects are only dimmed, their whites a bit more.
+export const nightColour = (hex, back) => {
+  const rgb = [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16));
+  const light = (rgb[0] + rgb[1] + rgb[2]) / 3;
+  const sky = rgb[2] - rgb[0] > 22 && light > 172;
+  const [keep, to, mix] = back || sky ? [0.3, [22, 36, 70], 0.42] : [light > 205 ? 0.62 : 0.7, [26, 36, 62], 0.13];
+  return `#${rgb.map((v, i) => Math.round(v * keep * (1 - mix) + to[i] * mix).toString(16).padStart(2, "0")).join("")}`;
 };
-const dimSvg = (svg, f, mix) => svg.replace(/#[0-9a-f]{6}\b/gi, (hex) => dimColour(hex, f, mix));
-export const wallColour = (night) => (night ? dimColour(WALL, 0.26, 0.3) : WALL);
+const tone = (svg, night, back = false) => (night ? svg.replace(/#[0-9a-f]{6}\b/gi, (hex) => nightColour(hex, back)) : svg);
 
-// The wall: stars, wainscot.
-const BACK =
-  '<path d="M262 55.4L262.7 57.1L264.5 57.2L263.1 58.4L263.5 60.1L262 59.2L260.5 60.1L260.9 58.4L259.5 57.2L261.3 57.1Z" fill="#cfe0ec"/><path d="M336 7.4L336.7 9.1L338.5 9.2L337.1 10.4L337.5 12.1L336 11.2L334.5 12.1L334.9 10.4L333.5 9.2L335.3 9.1Z" fill="#cfe0ec"/><path d="M364 27.4L364.7 29.1L366.5 29.2L365.1 30.4L365.5 32.1L364 31.2L362.5 32.1L362.9 30.4L361.5 29.2L363.3 29.1Z" fill="#cfe0ec"/><path d="M420 37.4L420.7 39.1L422.5 39.2L421.1 40.4L421.5 42.1L420 41.2L418.5 42.1L418.9 40.4L417.5 39.2L419.3 39.1Z" fill="#cfe0ec"/><path d="M498 41.4L498.7 43.1L500.5 43.2L499.1 44.4L499.5 46.1L498 45.2L496.5 46.1L496.9 44.4L495.5 43.2L497.3 43.1Z" fill="#cfe0ec"/><path d="M512 9.4L512.7 11.1L514.5 11.2L513.1 12.4L513.5 14.1L512 13.2L510.5 14.1L510.9 12.4L509.5 11.2L511.3 11.1Z" fill="#cfe0ec"/><rect x="262" y="64" width="258" height="16" fill="#f7fafc"/><rect x="262" y="63" width="258" height="1.6" fill="#c9d9e5"/><rect x="278" y="66" width="1" height="14" fill="#dbe6ee"/><rect x="296" y="66" width="1" height="14" fill="#dbe6ee"/><rect x="314" y="66" width="1" height="14" fill="#dbe6ee"/><rect x="332" y="66" width="1" height="14" fill="#dbe6ee"/><rect x="350" y="66" width="1" height="14" fill="#dbe6ee"/><rect x="368" y="66" width="1" height="14" fill="#dbe6ee"/><rect x="386" y="66" width="1" height="14" fill="#dbe6ee"/><rect x="404" y="66" width="1" height="14" fill="#dbe6ee"/><rect x="422" y="66" width="1" height="14" fill="#dbe6ee"/><rect x="440" y="66" width="1" height="14" fill="#dbe6ee"/><rect x="458" y="66" width="1" height="14" fill="#dbe6ee"/><rect x="476" y="66" width="1" height="14" fill="#dbe6ee"/><rect x="494" y="66" width="1" height="14" fill="#dbe6ee"/><rect x="512" y="66" width="1" height="14" fill="#dbe6ee"/>';
-// The window: its frame, what it shows by day and by night, its curtains.
-const WINDOW =
-  '<rect x="276" y="5" width="46" height="45" fill="#ffffff" rx="2.5"/>';
-// By day.
-const BY_DAY =
-  '<rect x="279.5" y="8.5" width="39" height="38" fill="#8ed0f5"/><path d="M279.5 40Q290 31 300 37T318.5 33V46.5H279.5Z" fill="#8fc98a"/><path d="M279.5 43Q296 36 318.5 42V46.5H279.5Z" fill="#6fb571"/><circle cx="309" cy="17" r="5.5" fill="#ffd34d"/><circle cx="309" cy="17" r="8" fill="#ffd34d" class="glow" opacity=".3"/><g class="cloud"><path d="M284 22q0-4 4-4 1-4 5-3 4-1 4 3 4 0 3 4z" fill="#ffffff"/></g>';
-// By night.
-const BY_NIGHT =
-  '<rect x="279.5" y="8.5" width="39" height="38" fill="#0d1a38"/><path d="M279.5 43Q296 34 318.5 41V46.5H279.5Z" fill="#1c3a3a"/><circle cx="309" cy="17" r="5.5" fill="#f4efd2"/><circle cx="306.5" cy="15.5" r="5" fill="#0d1a38"/><circle cx="284" cy="14" r="0.8" fill="#ffffff" class="star s0"/><circle cx="291" cy="20" r="0.8" fill="#ffffff" class="star s1"/><circle cx="288" cy="31" r="0.8" fill="#ffffff" class="star s0"/><circle cx="312" cy="30" r="0.8" fill="#ffffff" class="star s1"/><circle cx="304" cy="34" r="0.8" fill="#ffffff" class="star s0"/>';
-// The curtains.
-const CURTAINS =
-  '<rect x="298" y="8" width="2.4" height="39" fill="#ffffff"/><rect x="279" y="26" width="40" height="2.2" fill="#ffffff"/><rect x="273" y="49" width="52" height="3.4" fill="#ffffff" rx="1"/><rect x="273" y="52" width="52" height="1.2" fill="#c9d9e5"/><rect x="270" y="2.5" width="58" height="2.6" fill="#b78a55" rx="1.3"/><circle cx="270" cy="3.8" r="2.2" fill="#b78a55"/><circle cx="328" cy="3.8" r="2.2" fill="#b78a55"/><path d="M271 5H288Q286 26 275 44L270 50Z" fill="#f3a8a0"/><path d="M327 5H310Q312 26 323 44L328 50Z" fill="#f3a8a0"/><path d="M276 5Q277 26 272 46M282 5Q281 22 275 38M322 5Q321 26 326 46M316 5Q317 22 323 38" fill="none" stroke="#dc8b83" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>';
-// The height chart.
-const CHART =
-  '<rect x="338" y="8" width="13" height="72" fill="#fff4d6" rx="2" stroke="#e3cf9f" stroke-width=".8"/><path d="M338 74h6" fill="none" stroke="#b8965a" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/><path d="M338 68h3.5" fill="none" stroke="#b8965a" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/><path d="M338 62h6" fill="none" stroke="#b8965a" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/><path d="M338 56h3.5" fill="none" stroke="#b8965a" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/><path d="M338 50h6" fill="none" stroke="#b8965a" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/><path d="M338 44h3.5" fill="none" stroke="#b8965a" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/><path d="M338 38h6" fill="none" stroke="#b8965a" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/><path d="M338 32h3.5" fill="none" stroke="#b8965a" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/><path d="M338 26h6" fill="none" stroke="#b8965a" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/><path d="M338 20h3.5" fill="none" stroke="#b8965a" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/><path d="M338 14h6" fill="none" stroke="#b8965a" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/><text x="347" y="40" font-size="4.4" font-weight="700" fill="#8d6e3a" text-anchor="middle">70</text><text x="347" y="64" font-size="4.4" font-weight="700" fill="#8d6e3a" text-anchor="middle">50</text>';
-// The giraffe.
-const GIRAFFE =
-  '<ellipse cx="362" cy="80" rx="15" ry="2.2" fill="#000000" opacity=".16"/><g transform="translate(360 80)"><path d="M-5 0V-14Q-9-15-9-20L-6-24H9Q13-23 13-18V0H8.5V-10H0V0Z" fill="#f2be5c"/><path d="M-8-22L-4-47H2L3-22Z" fill="#f2be5c"/><path d="M-6-46Q-14-46-14-51Q-13-55-6-55H0Q4-54 3-46Z" fill="#f2be5c"/><ellipse cx="-11.5" cy="-50.5" rx="3.6" ry="3" fill="#f8dca2"/><path d="M-3-55V-60M1-55V-59.5" fill="none" stroke="#b9803a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-3" cy="-60.5" r="1.5" fill="#8f5d2c"/><circle cx="1" cy="-60" r="1.5" fill="#8f5d2c"/><path d="M3-53L8-55 4-50Z" fill="#e0a645"/><circle cx="-6" cy="-51.8" r="1.1" fill="#3b2a1c"/><ellipse cx="-3" cy="-40" rx="1.8" ry="2.2" fill="#c98840"/><ellipse cx="0" cy="-33" rx="2" ry="2.4" fill="#c98840"/><ellipse cx="-4" cy="-27" rx="1.8" ry="2" fill="#c98840"/><ellipse cx="2" cy="-18" rx="3" ry="2.4" fill="#c98840"/><ellipse cx="9" cy="-16" rx="2.4" ry="2.6" fill="#c98840"/><ellipse cx="-4" cy="-18" rx="2" ry="2" fill="#c98840"/><ellipse cx="6" cy="-21" rx="2" ry="1.4" fill="#c98840"/><path d="M13-18Q17-12 15-7" fill="none" stroke="#e0a645" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><rect x="-5.4" y="-2.5" width="5.2" height="2.5" fill="#8f5d2c"/><rect x="8.2" y="-2.5" width="5" height="2.5" fill="#8f5d2c"/></g>';
-// The changing table: nappies, bottle, cream.
-const DRESSER =
-  '<ellipse cx="468" cy="80" rx="42" ry="2.2" fill="#000000" opacity=".16"/><rect x="430" y="50" width="76" height="28" fill="#ffffff" rx="2"/><rect x="430" y="50" width="76" height="28" fill="none" rx="2" stroke="#d3e0ea" stroke-width="1"/><rect x="433" y="78" width="5" height="2" fill="#b78a55"/><rect x="498" y="78" width="5" height="2" fill="#b78a55"/><rect x="426" y="46" width="84" height="5" fill="#d3a672" rx="1.5"/><rect x="426" y="46" width="84" height="1.5" fill="#ebc79b" rx="1"/><rect x="433" y="54" width="34" height="10" fill="#eef5fa" rx="1.5"/><circle cx="450" cy="59" r="1.5" fill="#d3a672"/><rect x="433" y="66" width="34" height="10" fill="#eef5fa" rx="1.5"/><circle cx="450" cy="71" r="1.5" fill="#d3a672"/><rect x="469" y="54" width="34" height="10" fill="#eef5fa" rx="1.5"/><circle cx="486" cy="59" r="1.5" fill="#d3a672"/><rect x="469" y="66" width="34" height="10" fill="#eef5fa" rx="1.5"/><circle cx="486" cy="71" r="1.5" fill="#d3a672"/><rect x="434" y="41.5" width="24" height="4.8" fill="#ffffff" rx="2" stroke="#c6d4de" stroke-width=".7"/><path d="M438 44h5" fill="none" stroke="#7db7d9" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/><rect x="434" y="36.9" width="24" height="4.8" fill="#ffffff" rx="2" stroke="#c6d4de" stroke-width=".7"/><path d="M438 39.4h5" fill="none" stroke="#7db7d9" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/><rect x="434" y="32.3" width="24" height="4.8" fill="#ffffff" rx="2" stroke="#c6d4de" stroke-width=".7"/><path d="M438 34.8h5" fill="none" stroke="#7db7d9" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/><rect x="434" y="27.7" width="24" height="4.8" fill="#ffffff" rx="2" stroke="#c6d4de" stroke-width=".7"/><path d="M438 30.2h5" fill="none" stroke="#7db7d9" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(470 46)"><rect x="-6" y="-22" width="12" height="22" fill="#ffffff" rx="3" stroke="#c6d4de" stroke-width=".8"/><path d="M-5.2-13H5.2V-3Q5.2-.800 3-.800H-3Q-5.2-.800-5.2-3Z" fill="#fbe8bd"/><path d="M1.5 -5H4.5" fill="none" stroke="#7a99ad" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M1.5 -8.6H4.5" fill="none" stroke="#7a99ad" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M1.5 -12.2H4.5" fill="none" stroke="#7a99ad" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M1.5 -15.8H4.5" fill="none" stroke="#7a99ad" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/><rect x="-6.6" y="-26" width="13.2" height="5" fill="#4fa3d8" rx="1.5"/><path d="M-4-26Q-4-30-1.5-31Q-1.5-35 0-35Q1.5-35 1.5-31Q4-30 4-26Z" fill="#eab98c"/></g><g transform="translate(488 46)"><rect x="-5" y="-15" width="10" height="15" fill="#8fcaa9" rx="2"/><rect x="-5" y="-9" width="10" height="5" fill="#ffffff"/><rect x="-2" y="-19" width="4" height="4" fill="#5e9c7c" rx="1"/></g><g transform="translate(500 46)"><circle cx="0" cy="-5" r="5" fill="#f3a8a0"/><circle cx="0" cy="-5" r="2" fill="#ffffff"/></g>';
-// The mobile.
-const MOBILE =
-  '<path d="M408 0V7M392 7H424" fill="none" stroke="#b78a55" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><g class="mobile"><path d="M393 7V15M408 7V11M423 7V16" fill="none" stroke="#9fb3c0" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M393 14.5L394.1 17L396.8 17.3L394.7 19.1L395.4 21.7L393 20.3L390.6 21.7L391.3 19.1L389.2 17.3L391.9 17Z" fill="#f7c948"/><path d="M410 11a5 5 0 1 0 3 8a4 4 0 0 1-3-8Z" fill="#7db7d9"/><path d="M417 21q0-3 3-3 1-3 4-2 4-1 4 2 3 0 2 3z" fill="#ffffff" stroke="#c6d4de" stroke-width="0.6" stroke-linecap="round" stroke-linejoin="round"/></g>';
-// The baby asleep in its basket.
-const ASLEEP =
-  '<ellipse cx="402" cy="80" rx="30" ry="2.2" fill="#000000" opacity=".16"/><path d="M376 60Q374 80 384 80H420Q430 80 428 60Z" fill="#d9b07c"/><path d="M377 64H427.5" fill="none" stroke="#b98c56" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/><path d="M377 68.6H427.5" fill="none" stroke="#b98c56" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/><path d="M377 73.2H427.5" fill="none" stroke="#b98c56" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/><path d="M377 77.8H427.5" fill="none" stroke="#b98c56" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/><path d="M382 60V80" fill="none" stroke="#c79b64" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M388.6 60V80" fill="none" stroke="#c79b64" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M395.2 60V80" fill="none" stroke="#c79b64" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M401.8 60V80" fill="none" stroke="#c79b64" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M408.4 60V80" fill="none" stroke="#c79b64" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M415 60V80" fill="none" stroke="#c79b64" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M421.6 60V80" fill="none" stroke="#c79b64" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M418 60Q432 56 430 40Q418 40 414 60Z" fill="#e6c08e"/><path d="M414 60Q418 40 430 40" fill="none" stroke="#b98c56" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="388" cy="57" rx="9" ry="4" fill="#ffffff"/><circle cx="392" cy="51" r="9" fill="#f8cfae"/><circle cx="383.5" cy="52" r="2" fill="#e9b48f"/><path d="M386 43.5Q392 39 397 43.5" fill="none" stroke="#8b5a34" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M387 51.5q2 1.8 4 0M394 51.5q2 1.8 4 0" fill="none" stroke="#6b4527" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="393" cy="56.3" rx="1.7" ry="1.2" fill="#d9776b"/><circle cx="386" cy="55" r="1.6" fill="#f4a79a" opacity=".7"/><circle cx="399" cy="55" r="1.6" fill="#f4a79a" opacity=".7"/><g class="breath"><path d="M399 60Q402 49 416 53Q424 56 426 63H378Q386 59 399 60Z" fill="#8ec5e8"/><path d="M410 55.6L410.6 57.1L412.3 57.3L411 58.3L411.4 59.9L410 59.1L408.6 59.9L409 58.3L407.7 57.3L409.4 57.1Z" fill="#ffffff"/><path d="M419 58.2L419.5 59.3L420.7 59.4L419.8 60.3L420.1 61.5L419 60.8L417.9 61.5L418.2 60.3L417.3 59.4L418.5 59.3Z" fill="#ffffff"/><path d="M402 58.9L402.4 59.9L403.5 60L402.7 60.7L402.9 61.8L402 61.2L401.1 61.8L401.3 60.7L400.5 60L401.6 59.9Z" fill="#ffffff"/></g>';
-// The baby awake, its bottle in hand.
-const AWAKE =
-  '<ellipse cx="402" cy="79" rx="27" ry="3" fill="#f7c948" opacity=".55"/><ellipse cx="402" cy="79" rx="20" ry="2" fill="#f3a8a0" opacity=".6"/><path d="M391 58Q388 74 392 78H412Q416 74 413 58Z" fill="#8ec5e8"/><path d="M402 64.4L403 66.7L405.4 66.9L403.5 68.5L404.1 70.9L402 69.6L399.9 70.9L400.5 68.5L398.6 66.9L401 66.7Z" fill="#ffffff"/><path d="M393 74Q382 72 381 78Q388 81 397 79ZM411 74Q422 72 423 78Q416 81 407 79Z" fill="#8ec5e8"/><ellipse cx="381" cy="76.5" rx="2.6" ry="3.2" fill="#f8cfae"/><ellipse cx="423" cy="76.5" rx="2.6" ry="3.2" fill="#f8cfae"/><circle cx="402" cy="46" r="13" fill="#f8cfae"/><circle cx="389" cy="47.5" r="2.6" fill="#e9b48f"/><circle cx="415" cy="47.5" r="2.6" fill="#e9b48f"/><path d="M396 34.5Q402 28 405 34Q400 34 402 37" fill="none" stroke="#8b5a34" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="397" cy="45.5" r="1.5" fill="#3b2a1c"/><circle cx="407" cy="45.5" r="1.5" fill="#3b2a1c"/><circle cx="397.5" cy="45" r="0.5" fill="#ffffff"/><circle cx="407.5" cy="45" r="0.5" fill="#ffffff"/><circle cx="393.5" cy="50.5" r="2.2" fill="#f4a79a" opacity=".7"/><circle cx="410.5" cy="50.5" r="2.2" fill="#f4a79a" opacity=".7"/><path d="M398.5 51Q402 55 405.5 51Z" fill="#c85f55"/><g transform="translate(419 62) rotate(28)"><rect x="-3.6" y="-11" width="7.2" height="13" fill="#ffffff" rx="2" stroke="#c6d4de" stroke-width=".7"/><rect x="-3" y="-5" width="6" height="6.4" fill="#fbe8bd" rx="1"/><rect x="-4" y="-13.4" width="8" height="3" fill="#ef8f6b" rx="1"/><path d="M-2.2-13.4Q-1-18 0-18Q1-18 2.2-13.4Z" fill="#eab98c"/></g><path d="M412 60Q417 60 418 64" fill="none" stroke="#f8cfae" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M392 60Q386 62 385 67" fill="none" stroke="#f8cfae" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/>';
-// The cubes.
-const CUBES =
-  '<rect x="275" y="72" width="8" height="8" fill="#ef8f6b" rx="1"/><text x="279" y="78.2" font-size="6" font-weight="700" fill="#ffffff" text-anchor="middle">A</text><rect x="284" y="72" width="8" height="8" fill="#6fb571" rx="1"/><text x="288" y="78.2" font-size="6" font-weight="700" fill="#ffffff" text-anchor="middle">B</text><rect x="279.5" y="64" width="8" height="8" fill="#4fa3d8" rx="1"/><text x="283.5" y="70.2" font-size="6" font-weight="700" fill="#ffffff" text-anchor="middle">C</text>';
-// The wooden floor.
-const GROUND =
-  '<rect x="0" y="0" width="64" height="10" fill="#c79a66"/><rect x="0" y="0" width="64" height="1.5" fill="#e2bd8e"/><rect x="20" y="1.5" width="1" height="4" fill="#a97f4e"/><rect x="52" y="5.5" width="1" height="4.5" fill="#a97f4e"/><rect x="0" y="5.3" width="64" height="0.8" fill="#a97f4e"/>';
+// The text and line settings every drawing shares.
+const PEN = 'stroke-linecap="round" stroke-linejoin="round" font-family="Roboto,Arial,sans-serif" font-weight="700" text-anchor="middle"';
+const image = (width, height, body) => {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><g ${PEN}>${body}</g></svg>`;
+  return `url("data:image/svg+xml,${svg.replace(/"/g, "'").replace(/[%#<>]/g, encodeURIComponent)}")`;
+};
+const tile = ({ width, back, front }, height, night) => `${image(width, height, tone(back, night, true) + tone(front, night))} right 0 top 0 / ${width}px ${height}px repeat-x`;
+
+const sheets = new Map();
+// The style rules of the images, set apart from the header: they are long and change only with the state and the night.
+export const sceneStyle = (state, night) => {
+  const key = `${state} ${night}`;
+  if (!sheets.has(key)) {
+    const objects = `<defs>${GRADIENTS}</defs>${OBJECTS.map((part) => part[state] ?? part).join("")}`;
+    sheets.set(
+      key,
+      `  .banner { background: ${tile(WALL_TILE, 80, night)}; }
+  .scene-art { background: ${image(SCENE_W, 80, tone(objects, night))} 0 0 / ${SCENE_W}px 80px no-repeat; }
+  .strip { background: ${tile(GROUND_TILE, 10, night)}; }`,
+    );
+  }
+  return sheets.get(key);
+};
+
+const STARS = [[278, 11], [285, 16], [276, 24], [298, 28], [306, 30], [288, 26]].map(([x, y], i) => `<circle class="star s${i % 2}" cx="${x}" cy="${y}" r=".6" fill="#ffffff"/>`).join("");
+const MOON = '<circle cx="302" cy="16" r="4.4" fill="#f1ecd2"/><circle cx="300.5" cy="15" r="1.1" fill="#cfc8a6"/><circle cx="303.5" cy="17.5" r="1.3" fill="#cfc8a6"/>';
+// The night light beside the wipes.
+const NIGHT_LIGHT = '<path class="glow" d="M496 45Q495 38 500 36.5T504 45Z" fill="#ffd98a"/>';
 
 // `state`: "sleep" or "awake".
-const draw = (state, night) => {
-  const asleep = state === "sleep";
-  const front = `${CHART}${GIRAFFE}${DRESSER}${MOBILE}${asleep ? ASLEEP : AWAKE}${CUBES}`;
-  const z = night ? "#d7a8f0" : "#8e44ad";
-  const zzz = asleep ? `<g class="zzz" font-weight="700" fill="${z}"><text x="424" y="34" font-size="8">z</text><text x="431" y="26" font-size="10">z</text></g>` : "";
-  if (!night) return `${BACK}${WINDOW}${BY_DAY}${CURTAINS}${front}${zzz}`;
-  const lamp = '<circle cx="500" cy="38" r="9" fill="#ffcf6b" opacity=".18"/><circle cx="500" cy="41" r="4.6" fill="#ffd98a"/>';
-  return `${dimSvg(BACK + WINDOW, 0.26, 0.3)}${BY_NIGHT}${dimSvg(CURTAINS, 0.6, 0.12)}${dimSvg(front, 0.74, 0.1)}${zzz}${lamp}`;
-};
-
-const scenes = new Map();
 export const sceneSvg = (state, night) => {
-  const key = `${state} ${night}`;
-  if (!scenes.has(key)) scenes.set(key, `<svg class="scene" viewBox="0 0 ${SCENE_W} 80" aria-hidden="true" focusable="false">${draw(state, night)}</svg>`);
-  return scenes.get(key);
-};
-
-// One tile of the ground, repeated over the whole width.
-export const groundTile = (night) => {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="64" height="10">${GROUND}</svg>`;
-  return `url("data:image/svg+xml,${encodeURIComponent(night ? dimSvg(svg, 0.55, 0.32) : svg)}")`;
+  const violet = night ? "#dcb0f5" : "#8e44ad";
+  const zzz = [[408, 40, 8, "z"], [415, 33, 10.5, "z"], [423.5, 25, 13, "Z"]].map(([x, y, size, z]) => `<text x="${x}" y="${y}" font-size="${size}">${z}</text>`).join("");
+  const asleep = `${tone(`<g class="breath">${BLANKET}</g>${BASKET}`, night)}<g class="zzz" fill="${violet}">${zzz}</g>`;
+  const body = `${night ? STARS + MOON : `<g class="cloud">${CLOUD}</g>`}<g class="mobile">${tone(MOBILE, night)}</g>${state === "sleep" ? asleep : ""}${night ? NIGHT_LIGHT : ""}`;
+  return `<svg class="scene" viewBox="0 0 ${SCENE_W} 80" aria-hidden="true" focusable="false"><g ${PEN}>${body}</g></svg>`;
 };

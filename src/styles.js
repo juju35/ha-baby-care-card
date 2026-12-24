@@ -50,13 +50,13 @@ export const PILL_STYLE = `
 // The illustrated header, the same on both cards: 90 px, the title on the wall at its left, the scene at its right down to
 // a 10 px ground edge to edge. The scene is anchored to the right edge: a narrower card shows less of it.
 export const BANNER_STYLE = `
-  .banner { position: relative; height: 90px; overflow: hidden; --strip-h: 10px; --scene-w: 258px; --shift: 0px;
-            --sky-text: #10273b; --sky-muted: #33495c; background: var(--wall); }
+  .banner { position: relative; height: 90px; overflow: hidden; --strip-h: 10px; --scene-w: 264px; --shift: 0px;
+            --sky-text: #10273b; --sky-muted: #33495c; }
   .banner.night { --sky-text: #ffffff; --sky-muted: #d5dde6; }
   .banner .scene-box { position: absolute; right: 0; top: 0; height: 80px; width: var(--scene-w); overflow: hidden;
                        -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--fade, 0px)); mask-image: linear-gradient(90deg, transparent, #000 var(--fade, 0px)); }
-  .banner .scene { position: absolute; right: calc(-1 * var(--shift)); top: 0; width: 520px; height: 80px; font-family: Roboto, Arial, sans-serif; }
-  .strip { position: absolute; left: 0; right: 0; bottom: 0; height: var(--strip-h); background: var(--ground) right 0 top 0 / 64px 10px repeat-x; }
+  .banner .scene-art, .banner .scene { position: absolute; right: calc(-1 * var(--shift)); top: 0; width: 520px; height: 80px; }
+  .strip { position: absolute; left: 0; right: 0; bottom: 0; height: var(--strip-h); }
   .head { position: absolute; z-index: 1; left: 0; top: 0; bottom: var(--strip-h); box-sizing: border-box; right: calc(var(--scene-w) + 2px);
           display: flex; align-items: center; gap: 10px; padding: 6px 0 6px 12px; min-width: 0; color: var(--sky-text); }
   .badge { width: 40px; height: 40px; flex: none; border-radius: 50%; display: grid; place-items: center; color: var(--c); background: rgba(255,255,255,.8); }
@@ -79,22 +79,22 @@ ${PILL_STYLE}  .titles.below .trow { display: contents; }
   .stats span { white-space: nowrap; }
   .stats span::before { content: "·"; display: inline-block; width: 10px; text-align: center; }
   /* The baby stays in sight: the window goes first, then the giraffe. */
-  @container (max-width: 459px) { .banner { --scene-w: 188px; --fade: 12px; } }
-  @container (max-width: 399px) { .banner { --scene-w: 148px; } }
-  @container (max-width: 339px) { .banner { --scene-w: 90px; --shift: 52px; } }
+  @container (max-width: 459px) { .banner { --scene-w: 182px; --fade: 12px; } }
+  @container (max-width: 399px) { .banner { --scene-w: 148px; --shift: 40px; } }
+  @container (max-width: 339px) { .banner { --scene-w: 88px; --shift: 80px; } }
   @container (max-width: 279px) { .banner .scene-box { display: none; } .banner { --scene-w: 0px; } .banner:has(> .tools) { --scene-w: 32px; } }
 
   /* ── Animations (each one a divisor of 6 s) ── */
   .scene .breath { transform-box: fill-box; transform-origin: 50% 100%; animation: cc-breath 3s ease-in-out infinite; }
   .scene .zzz text { animation: cc-z 3s ease-in-out infinite; } .scene .zzz text + text { animation-delay: .5s; }
-  .scene .mobile { transform-box: view-box; transform-origin: 408px 7px; animation: cc-swing 6s ease-in-out infinite; }
+  .scene .mobile { transform-box: view-box; transform-origin: 398px 5px; animation: cc-swing 6s ease-in-out infinite; }
   .scene .cloud { animation: cc-cloud 6s ease-in-out infinite; }
   .scene .glow { animation: cc-glow 3s ease-in-out infinite; }
   .scene .star { animation: cc-glow 2s ease-in-out infinite; } .scene .s1 { animation-delay: 1s; }
   @keyframes cc-breath { 50% { transform: scaleY(1.09); } }
   @keyframes cc-z { 0%, 100% { opacity: .25; transform: translateY(2px); } 50% { opacity: 1; transform: translateY(-1px); } }
   @keyframes cc-swing { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
-  @keyframes cc-cloud { 50% { transform: translateX(6px); } }
+  @keyframes cc-cloud { 50% { transform: translateX(1.5px); } }
   @keyframes cc-glow { 50% { opacity: .55; } }
   @media (prefers-reduced-motion: reduce) { .scene * { animation: none !important; } }
 
