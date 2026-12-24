@@ -1,0 +1,13 @@
+# Changelog
+
+## 1.0.0 - 2026-12-24
+
+### Features
+
+- First version: `custom:baby-care-card` and `custom:baby-care-mini-card`, for the children of Baby Buddy, found by themselves
+- Time since the last feeding, change and sleep, beside the baby's usual rhythm, with the probable time of the next one
+- Feedings and changes added from the card, filled in from the last one; naps started and ended in one tap; undo
+- Last 24 hours: sleep, feedings and changes on one ribbon
+- Weight and height curves since the birth
+- Illustrated nursery header, the baby awake or asleep, by day and by night
+- 22 languages
