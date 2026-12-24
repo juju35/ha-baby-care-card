@@ -1,6 +1,6 @@
 {
   "name": "ha-baby-care-card",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Baby care card for Home Assistant, on top of Baby Buddy: feedings, diaper changes, sleep and growth, under an illustrated nursery.",
   "repository": {
     "type": "git",

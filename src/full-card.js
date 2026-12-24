@@ -27,6 +27,8 @@ export class BabyCard extends IllustratedCard {
     this._form = null;
     this._added = null;
     this._child = null;
+    // The entities of Baby Buddy, looked for again only when the registry changes.
+    this._known = null;
   }
 
   static getConfigElement() {
@@ -44,9 +46,11 @@ export class BabyCard extends IllustratedCard {
   // What the render depends on: language, theme, the registries, the states of Baby Buddy's entities, the minute.
   _signature() {
     const h = this._hass;
-    const states = Object.values(h.entities || {})
-      .filter((e) => e.platform === "babybuddy")
-      .map((e) => h.states?.[e.entity_id]);
+    if (this._known?.entities !== h.entities) {
+      const mine = Object.values(h.entities || {}).filter((e) => e.platform === "babybuddy");
+      this._known = { entities: h.entities, ids: mine.map((e) => e.entity_id) };
+    }
+    const states = this._known.ids.map((id) => h.states?.[id]);
     return [h.language, h.locale, h.themes?.darkMode, h.devices, h.entities, store.rev, Math.floor(this._now() / 60000), ...states];
   }
 
