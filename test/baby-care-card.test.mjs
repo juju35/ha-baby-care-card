@@ -3,7 +3,7 @@ import { beforeEach, test } from "node:test";
 import { mockHass, NOW } from "../scripts/screenshots/mock.mjs";
 import { load } from "./load.mjs";
 
-const mc = load(["childrenOf", "entriesOf", "dayOf", "last24", "growthOf", "monthGain", "usual", "napOf", "ensureHistory", "ensureGrowth", "store", "STRINGS", "sceneSvg", "CONFIRM_MS", "UNDO_MS", "BabyCard", "BabyMiniCard", "BabyMiniCardEditor"]);
+const mc = load(["childrenOf", "entriesOf", "dayOf", "last24", "growthOf", "monthGain", "usual", "napOf", "ensureHistory", "ensureGrowth", "store", "STRINGS", "sceneSvg", "sceneStyle", "nightColour", "CONFIRM_MS", "UNDO_MS", "BabyCard", "BabyMiniCard", "BabyMiniCardEditor"]);
 const HOUR = 3600000;
 const MIN = 60000;
 const plain = (x) => JSON.parse(JSON.stringify(x));
@@ -251,6 +251,22 @@ test("the scene: two states by day and by night, no id", () => {
   const all = ["awake", "sleep"].flatMap((s) => [mc.sceneSvg(s, false), mc.sceneSvg(s, true)]);
   assert.equal(new Set(all).size, 4);
   for (const s of all) assert.doesNotMatch(s, / id="|NaN|undefined/);
+});
+
+test("the images of the scene: well-formed, darker by night, with the gradients they use", () => {
+  for (const s of ["awake", "sleep"])
+    for (const night of [false, true]) {
+      const images = [...mc.sceneStyle(s, night).matchAll(/url\("data:image\/svg\+xml,([^"]+)"\)/g)].map((m) => decodeURIComponent(m[1]));
+      assert.equal(images.length, 3);
+      for (const svg of images) {
+        assert.doesNotMatch(svg, /undefined|NaN|\[object/);
+        const ids = new Set([...svg.matchAll(/ id='(\w+)'/g)].map((m) => m[1]));
+        for (const [, id] of svg.matchAll(/url\(#(\w+)\)/g)) assert.ok(ids.has(id), id);
+        assert.equal((svg.match(/<g[ >]/g) || []).length, (svg.match(/<\/g>/g) || []).length);
+      }
+    }
+  assert.notEqual(mc.sceneStyle("awake", false), mc.sceneStyle("awake", true));
+  assert.equal(mc.nightColour("#ffffff", true), "#363b4a");
 });
 
 test("every language has every text, with the same placeholders", () => {

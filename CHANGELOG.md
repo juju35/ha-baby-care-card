@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.0 - 2026-12-24
+
+### Features
+
+- The header is drawn anew: the baby sitting with its bottle or asleep in a wicker basket, the giraffe, the window and the changing table, by day and by night
+
 ## 1.0.0 - 2026-12-24
 
 ### Features
