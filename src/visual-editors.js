@@ -5,7 +5,7 @@ import { childrenOf } from "./baby-data.js";
 import { lang, t } from "./helpers.js";
 
 // Options on by default (left out of the YAML while on).
-export const ON_BY_DEFAULT = ["show_title", "show_subtitle", "show_buttons", "show_day", "show_growth", "illustration", "zoom"];
+export const ON_BY_DEFAULT = ["show_title", "show_subtitle", "show_buttons", "show_day", "show_growth", "illustration", "animations", "zoom"];
 export const DEFAULTS = { illustration_theme: "auto" };
 // The options whose name is said with a text of the card.
 const LABELS = { title: "ed_title", show_day: "last_24h", show_growth: "growth" };
@@ -33,7 +33,7 @@ export class BabyCardEditor extends HTMLElement {
 
   _schema() {
     const tr = (k) => t(this._hass, this._config, k);
-    const toggles = ["show_title", "show_subtitle", "show_buttons", "show_day", "show_growth", "illustration"];
+    const toggles = ["show_title", "show_subtitle", "show_buttons", "show_day", "show_growth", "illustration", "animations"];
     if (this.constructor.mini) toggles.push("zoom");
     const children = childrenOf(this._hass).map((c) => ({ value: c.child, label: c.name }));
     return [

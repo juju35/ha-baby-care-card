@@ -149,6 +149,7 @@ language: en
 | `feeding_type` | both | The last one | **YAML only.** What a bottle holds when nothing tells it yet: `formula`, `breast milk` or `fortified breast milk` |
 | `feeding_unit`, `weight_unit`, `height_unit` | both | The integration's | **YAML only.** Units to show when the integration's options have none |
 | `illustration` | both | `true` | The illustrated header; `false` for a classic header with a round icon |
+| `animations` | both | `true` | The animations and the transitions: `false` stops everything that moves in this card, as the reduced motion setting of the system does for all of them |
 | `illustration_theme` | both | `auto` | `auto` (night with a dark theme, day with a light theme), `day` or `night` |
 | `zoom` | mini | `true` | Detail button at the top right: unfolds the full card and back (`false` removes it) |
 | `language` | both | Auto | Force language: `en`, `fr`, `de`, `es`, `sr`, `sr-Latn`, `it`, `nl`, `pt`, `pl`, `ro`, `da`, `sv`, `bg`, `ru`, `uk`, `hu`, `sk`, `cs`, `sl`, `lv` or `el` |
